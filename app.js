@@ -87,7 +87,7 @@ function vFixed(){
 }
 const vSet=()=>`<section><h2>Plan na miesiąc</h2><div class="stack"><label>Budżet na wydatki<input id="budget" data-num inputmode="decimal" placeholder="np. 4000" value="${asInput(S.budget)}"></label><label>Ile chcesz odkładać<input id="goal" data-num inputmode="decimal" placeholder="np. 500" value="${asInput(S.goal)}"></label></div></section>
 <section><h2>Limity kategorii</h2><p class="soft">Puste pole oznacza brak limitu.</p>${CATS.map((c,i)=>`<label class="lim">${esc(c)}<input id="lim${i}" data-num data-cat="${esc(c)}" inputmode="decimal" placeholder="zł" value="${asInput(S.limits[c])}"></label>`).join('')}</section>
-<section><h2>Kopia zapasowa</h2><p class="soft">Dane są tylko w tym telefonie. Co jakiś czas zapisz kopię, na przykład w Plikach lub iCloud.</p><div class="stack"><button class="btn" id="backup">Zapisz kopię</button><button class="btn q" id="restore">Wczytaj kopię</button><button class="btn q" id="csv">Eksportuj do Excela (CSV)</button><input id="file" type="file" accept=".json,application/json" hidden><button class="btn d" id="wipe">Usuń wszystkie dane</button></div></section>`;
+<section><h2>Kopia zapasowa</h2><p class="soft">Dane są tylko na tym urządzeniu. Co jakiś czas zapisz kopię. Możesz ją też wczytać na drugim urządzeniu, ale zastąpi wtedy jego dane.</p><div class="stack"><button class="btn" id="backup">Zapisz kopię</button><button class="btn q" id="restore">Wczytaj kopię</button><button class="btn q" id="csv">Eksportuj do Excela (CSV)</button><input id="file" type="file" accept=".json,application/json" hidden><button class="btn d" id="wipe">Usuń wszystkie dane</button></div></section>`;
 
 function render(){
   $('#warn').hidden=canSave;
@@ -95,6 +95,7 @@ function render(){
   $('#title').textContent=m?mName(month):'Ustawienia';
   for(const b of document.querySelectorAll('.nav'))b.style.visibility=m?'':'hidden';
   for(const b of document.querySelectorAll('[data-tab]'))b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+  $('#view').className=tab;
   $('#view').innerHTML={month:vMonth,list:vList,fixed:vFixed,set:vSet}[tab]();
   if(tab==='month')chart();
 }
@@ -102,7 +103,7 @@ function go(t){tab=t;render();$('#view').scrollTop=0}
 
 function chart(){
   const el=$('#chart');if(!el)return;
-  const s=stats(month),n=days(month),cur=today().slice(0,7),W=el.clientWidth,H=200,b=24,B=S.budget;
+  const s=stats(month),n=days(month),cur=today().slice(0,7),W=el.clientWidth,H=el.clientHeight||200,b=24,B=S.budget;
   const last=Math.max(month<cur?n:month===cur?+today().slice(8):1,...s.out.map(t=>+t.date.slice(8)));
   const c=[];let a=0;for(let d=1;d<=last;d++){a+=sum(s.out.filter(t=>+t.date.slice(8)===d));c.push(a)}
   const max=Math.max(B,a,100)*1.18,x=d=>6+(d-1)/(n-1)*(W-12),y=v=>H-b-v/max*(H-b-4);
